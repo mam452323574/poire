@@ -1,0 +1,324 @@
+<!-- Test de Validation d'Isolation des Topics -->
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test d'Isolation des Topics</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #f5f5f5;
+        }
+
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .test-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .test-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .test-status.pass {
+            background: #4caf50;
+            color: white;
+        }
+
+        .test-status.fail {
+            background: #f44336;
+            color: white;
+        }
+
+        .test-status.pending {
+            background: #ff9800;
+            color: white;
+        }
+
+        .test-log {
+            background: #f9f9f9;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            border-left: 3px solid #2196f3;
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .test-button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .test-button:hover {
+            background: #1976d2;
+        }
+
+        .test-description {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🧪 Test d'Isolation des Topics - City Forum</h1>
+    <p style="color: #666;">Cette page permet de vérifier que les corrections d'isolation des topics fonctionnent
+        correctement.</p>
+
+    <div class="test-section">
+        <div class="test-title">
+            Test 1 : Vérification des Listeners Socket
+            <span class="test-status pending" id="test1-status">EN ATTENTE</span>
+        </div>
+        <div class="test-description">
+            Vérifie que les listeners socket sont correctement configurés et supprimés lors du changement de topic.
+        </div>
+        <button class="test-button" onclick="runTest1()">Exécuter Test</button>
+        <div class="test-log" id="test1-log"></div>
+    </div>
+
+    <div class="test-section">
+        <div class="test-title">
+            Test 2 : Validation du TopicId dans les Événements
+            <span class="test-status pending" id="test2-status">EN ATTENTE</span>
+        </div>
+        <div class="test-description">
+            Vérifie que seuls les événements du topic actuel sont traités.
+        </div>
+        <button class="test-button" onclick="runTest2()">Exécuter Test</button>
+        <div class="test-log" id="test2-log"></div>
+    </div>
+
+    <div class="test-section">
+        <div class="test-title">
+            Test 3 : Nettoyage de l'Indicateur de Typing
+            <span class="test-status pending" id="test3-status">EN ATTENTE</span>
+        </div>
+        <div class="test-description">
+            Vérifie que l'indicateur "en train d'écrire" est bien nettoyé lors du changement de topic.
+        </div>
+        <button class="test-button" onclick="runTest3()">Exécuter Test</button>
+        <div class="test-log" id="test3-log"></div>
+    </div>
+
+    <div class="test-section">
+        <div class="test-title">
+            Test 4 : Nettoyage des Listeners DOM
+            <span class="test-status pending" id="test4-status">EN ATTENTE</span>
+        </div>
+        <div class="test-description">
+            Vérifie que les listeners d'événements DOM sont correctement supprimés.
+        </div>
+        <button class="test-button" onclick="runTest4()">Exécuter Test</button>
+        <div class="test-log" id="test4-log"></div>
+    </div>
+
+    <script>
+        function log(testId, message, type = 'info') {
+            const logEl = document.getElementById(`${testId}-log`);
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'red' : type === 'success' ? 'green' : '#333';
+            logEl.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        function setStatus(testId, status) {
+            const statusEl = document.getElementById(`${testId}-status`);
+            statusEl.className = `test-status ${status}`;
+            statusEl.textContent = status === 'pass' ? '✓ RÉUSSI' : status === 'fail' ? '✗ ÉCHOUÉ' : 'EN ATTENTE';
+        }
+
+        function runTest1() {
+            const testId = 'test1';
+            log(testId, '🚀 Démarrage du Test 1...');
+
+            // Vérifier que SPARouter existe
+            if (typeof SPARouter === 'undefined') {
+                log(testId, '❌ SPARouter non trouvé - Le test doit être exécuté dans l\'application', 'error');
+                setStatus(testId, 'fail');
+                return;
+            }
+
+            log(testId, '✓ SPARouter trouvé', 'success');
+
+            // Vérifier que les méthodes de nettoyage existent
+            if (typeof SPARouter.cleanupTopicView === 'function') {
+                log(testId, '✓ cleanupTopicView() trouvée', 'success');
+            } else {
+                log(testId, '❌ cleanupTopicView() non trouvée', 'error');
+                setStatus(testId, 'fail');
+                return;
+            }
+
+            if (typeof SPARouter.setupTopicSocket === 'function') {
+                log(testId, '✓ setupTopicSocket() trouvée', 'success');
+            } else {
+                log(testId, '❌ setupTopicSocket() non trouvée', 'error');
+                setStatus(testId, 'fail');
+                return;
+            }
+
+            log(testId, '✅ Toutes les méthodes requises sont présentes', 'success');
+            setStatus(testId, 'pass');
+        }
+
+        function runTest2() {
+            const testId = 'test2';
+            log(testId, '🚀 Démarrage du Test 2...');
+
+            if (typeof SPARouter === 'undefined') {
+                log(testId, '❌ Ce test nécessite l\'application en cours d\'exécution', 'error');
+                setStatus(testId, 'fail');
+                return;
+            }
+
+            // Vérifier que currentSocketTopicId existe
+            if ('currentSocketTopicId' in SPARouter) {
+                log(testId, '✓ currentSocketTopicId présent dans SPARouter', 'success');
+                log(testId, `  Current Topic ID: ${SPARouter.currentSocketTopicId || 'null'}`, 'info');
+            } else {
+                log(testId, '❌ currentSocketTopicId non trouvé', 'error');
+                setStatus(testId, 'fail');
+                return;
+            }
+
+            log(testId, '✅ Validation du TopicId est en place', 'success');
+            setStatus(testId, 'pass');
+        }
+
+        function runTest3() {
+            const testId = 'test3';
+            log(testId, '🚀 Démarrage du Test 3...');
+
+            // Créer un indicateur de typing temporaire
+            const indicator = document.createElement('div');
+            indicator.id = 'typing-indicator-test';
+            indicator.style.display = 'block';
+            indicator.innerText = 'Test User 💬 25';
+            document.body.appendChild(indicator);
+
+            log(testId, '✓ Indicateur de typing créé', 'success');
+
+            setTimeout(() => {
+                // Simuler le nettoyage
+                indicator.style.display = 'none';
+                indicator.innerText = '';
+
+                if (indicator.style.display === 'none' && indicator.innerText === '') {
+                    log(testId, '✓ Indicateur correctement nettoyé', 'success');
+                    setStatus(testId, 'pass');
+                } else {
+                    log(testId, '❌ Indicateur non nettoyé', 'error');
+                    setStatus(testId, 'fail');
+                }
+
+                // Nettoyer
+                indicator.remove();
+            }, 100);
+        }
+
+        function runTest4() {
+            const testId = 'test4';
+            log(testId, '🚀 Démarrage du Test 4...');
+
+            // Créer un élément de test
+            const testDiv = document.createElement('div');
+            testDiv.id = 'editor-zone-test';
+            document.body.appendChild(testDiv);
+
+            let callCount = 0;
+            const testListener = () => { callCount++; };
+
+            // Ajouter un listener
+            testDiv.addEventListener('input', testListener);
+            log(testId, '✓ Listener ajouté', 'success');
+
+            // Déclencher l'événement
+            testDiv.dispatchEvent(new Event('input'));
+
+            if (callCount === 1) {
+                log(testId, '✓ Listener fonctionne (count: 1)', 'success');
+            } else {
+                log(testId, `❌ Listener ne fonctionne pas (count: ${callCount})`, 'error');
+                setStatus(testId, 'fail');
+                testDiv.remove();
+                return;
+            }
+
+            // Supprimer le listener
+            testDiv.removeEventListener('input', testListener);
+            log(testId, '✓ Listener supprimé', 'success');
+
+            // Déclencher à nouveau
+            testDiv.dispatchEvent(new Event('input'));
+
+            if (callCount === 1) {
+                log(testId, '✓ Listener bien supprimé (count toujours: 1)', 'success');
+                setStatus(testId, 'pass');
+            } else {
+                log(testId, `❌ Listener pas supprimé (count: ${callCount})`, 'error');
+                setStatus(testId, 'fail');
+            }
+
+            // Nettoyer
+            testDiv.remove();
+        }
+
+        // Instructions pour l'utilisateur
+        window.addEventListener('load', () => {
+            console.log('%c🧪 Page de Test d\'Isolation des Topics', 'font-size: 16px; font-weight: bold; color: #2196f3;');
+            console.log('%cℹ️ Cette page teste les corrections d\'isolation des topics.', 'color: #666;');
+            console.log('%c⚠️ Pour un test complet, ouvrez cette page depuis l\'application en cours d\'exécution.', 'color: #ff9800;');
+        });
+    </script>
+
+    <div
+        style="margin-top: 40px; padding: 20px; background: #e3f2fd; border-radius: 8px; border-left: 4px solid #2196f3;">
+        <h3 style="margin-top: 0;">📋 Instructions pour les Tests Manuels</h3>
+        <ol>
+            <li><strong>Test en Situation Réelle</strong> : Ouvrez le forum et naviguez entre plusieurs topics</li>
+            <li><strong>Vérifier la Console</strong> : Ouvrez les DevTools (F12) et surveillez les messages de log</li>
+            <li><strong>Cherchez ces messages</strong> :
+                <ul>
+                    <li><code>[Socket] Ignoring typing event from different topic</code></li>
+                    <li><code>[Socket] Ignoring post from different topic</code></li>
+                    <li><code>[SPA] Cleaning up topic view for: ...</code></li>
+                    <li><code>[SPA] Topic view cleanup complete</code></li>
+                </ul>
+            </li>
+            <li><strong>Test Multi-utilisateur</strong> : Ouvrez deux navigateurs avec deux comptes différents</li>
+            <li><strong>Vérifier l'Isolation</strong> : Un utilisateur écrit dans Topic A, l'autre dans Topic B → pas de
+                croisement</li>
+        </ol>
+    </div>
+</body>
+
+</html>

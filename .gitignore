@@ -1,0 +1,15 @@
+node_modules/
+npm-debug.log
+.env
+.DS_Store
+dist/
+coverage/
+docker-compose.yml
+test_site.py
+.agent/
+
+.cursorrules
+
+.agent/
+
+.cursorrules
